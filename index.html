@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GreenChama</title>
+<style>
+  :root { --g:#15803d; --gd:#116b33; --gl:#dcfce7; --bar:#22c55e; --ink:#0f172a; --mut:#64748b; --bd:#e5e7eb; --bg:#f8fafc; --warn:#fef3c7; --warnt:#92400e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  button, input, select, textarea { font:inherit; }
+  button { cursor:pointer; }
+  .muted { color:var(--mut); } .sm { font-size:13px; } .b { font-weight:600; } .green { color:var(--g); }
+  .h3 { font-size:17px; font-weight:600; } .big { font-size:26px; font-weight:700; margin:6px 0 2px; }
+  .row { display:flex; gap:10px; align-items:center; } .between { justify-content:space-between; } .grow { flex:1; min-width:0; }
+  .wrap { flex-wrap:wrap; }
+
+  /* shell */
+  .shell { display:flex; min-height:100vh; }
+  .side { width:240px; flex:none; background:#fff; border-right:1px solid var(--bd); padding:20px 16px; display:flex; flex-direction:column; position:sticky; top:0; height:100vh; overflow-y:auto; }
+  .main { flex:1; min-width:0; }
+  .content { max-width:1080px; margin:0 auto; padding:28px; }
+  .logo { display:flex; align-items:center; gap:8px; color:var(--g); font-size:22px; font-weight:700; margin:0 0 18px 4px; }
+  .navs { display:flex; flex-direction:column; gap:4px; flex:1; }
+  .nav { text-align:left; background:none; border:0; padding:10px 12px; border-radius:10px; color:#334155; font-size:15px; }
+  .nav:hover { background:#f1f5f9; } .nav.on { background:var(--gl); color:var(--gd); font-weight:600; }
+  .side-foot { border-top:1px solid var(--bd); padding-top:10px; margin-top:10px; }
+  .lang { display:flex; gap:4px; padding:6px 4px; }
+  .lang button { flex:1; padding:6px; border-radius:8px; border:1px solid var(--bd); background:#fff; color:var(--mut); }
+  .lang button.on { background:var(--gl); color:var(--gd); border-color:var(--bar); font-weight:600; }
+  .top, .bottom { display:none; }
+  .avatar { width:40px; height:40px; border-radius:50%; background:var(--gl); color:var(--g); display:flex; align-items:center; justify-content:center; font-weight:700; flex:none; }
+  .avatar.big { width:52px; height:52px; font-size:18px; }
+
+  /* generic */
+  .card { background:#fff; border:1px solid var(--bd); border-radius:14px; padding:18px; margin-bottom:16px; }
+  .badge { background:var(--gl); color:var(--gd); padding:4px 10px; border-radius:99px; font-size:13px; font-weight:500; white-space:nowrap; }
+  .badge.warn { background:var(--warn); color:var(--warnt); } .badge.gray { background:#f1f5f9; color:#475569; }
+  .btn { background:var(--g); color:#fff; border:0; padding:11px 16px; border-radius:10px; font-weight:600; }
+  .btn:hover { background:var(--gd); } .btn:disabled { opacity:.55; cursor:default; }
+  .btn.block { width:100%; } .btn.alt { background:#fff; color:var(--g); border:1.5px solid var(--g); } .btn.alt:hover { background:var(--gl); }
+  .btn.sm { padding:7px 12px; font-size:14px; }
+  input[type=text], input[type=password], input[type=number], input[type=tel], textarea { width:100%; padding:12px 14px; border:1px solid var(--bd); border-radius:10px; background:#fff; }
+  input:focus, textarea:focus { outline:2px solid var(--bar); border-color:transparent; }
+  .bar { height:10px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin:12px 0 8px; } .bar i { display:block; height:100%; background:var(--bar); border-radius:99px; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; } th { text-align:left; font-weight:500; color:#475569; font-size:14px; padding:8px 6px; }
+  td { padding:11px 6px; border-top:1px solid #f1f5f9; font-size:15px; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:16px; }
+  .stats .card { margin:0; } .stat.dark { background:var(--g); border-color:var(--g); color:#fff; } .stat.dark .muted { color:#d1fae5; }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+  .grid2 .card { margin:0; }
+  .sec { font-size:18px; font-weight:600; margin:24px 0 12px; }
+  .hero { background:var(--g); color:#fff; border:0; } .hero .big { font-size:32px; } .hero .muted { color:#d1fae5; }
+  .price { font-size:24px; font-weight:700; color:var(--g); } .price small { color:var(--ink); font-size:14px; font-weight:500; }
+  .err { color:#b91c1c; font-size:14px; margin-top:8px; } .ok { color:var(--g); }
+  .toast { position:fixed; left:50%; transform:translateX(-50%); bottom:90px; background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; z-index:60; max-width:90%; }
+  .boot { padding:40px; text-align:center; color:var(--mut); }
+
+  /* login */
+  .login { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .login .card { width:100%; max-width:440px; padding:34px 34px 30px; }
+  .login .logo { margin:0 0 6px; font-size:26px; } .login .tag { font-style:italic; color:#475569; margin:0 0 20px; }
+  .login input { margin-bottom:14px; } .login .or { text-align:center; color:var(--mut); font-size:14px; margin:14px 0 10px; }
+
+  /* modal */
+  .ov { position:fixed; inset:0; background:rgba(15,23,42,.5); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
+  .md { background:#fff; border-radius:16px; padding:22px; width:100%; max-width:420px; max-height:92vh; overflow:auto; }
+  .md label { display:block; font-size:14px; color:#334155; margin:12px 0 6px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .chip { border:1px solid var(--bd); background:#fff; border-radius:99px; padding:6px 12px; font-size:14px; color:#334155; }
+  .chip:hover { background:var(--gl); }
+  .spin { width:38px; height:38px; border:4px solid var(--gl); border-top-color:var(--g); border-radius:50%; animation:sp 1s linear infinite; margin:16px auto; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+
+  /* impact */
+  .flow { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px; }
+  .step { background:#f0fdf4; border-radius:12px; padding:12px; font-size:14px; } .step b { display:block; margin:4px 0; }
+  .step .n { width:24px; height:24px; border-radius:50%; background:var(--g); color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; }
+  .expl { font-size:14px; color:#334155; margin-top:6px; } .expl b { color:var(--ink); }
+  .catbar { display:flex; align-items:center; gap:10px; margin:8px 0; font-size:14px; } .catbar .bar { flex:1; margin:0; height:12px; }
+
+  /* learn */
+  .lc { padding:0; overflow:hidden; } .lc .art { height:150px; display:flex; align-items:center; justify-content:center; position:relative; }
+  .lc .art svg { height:118px; width:auto; } .lc .art .pill { position:absolute; top:12px; left:12px; background:rgba(255,255,255,.9); color:var(--gd); font-size:12px; font-weight:600; padding:4px 10px; border-radius:99px; }
+  .lc .body { padding:16px 18px 18px; } .lc h3 { margin:0 0 6px; font-size:19px; } .lc p { margin:0 0 12px; color:#334155; line-height:1.5; }
+  .g-jiko { background:linear-gradient(135deg,#f97316,#f59e0b); } .g-solar { background:linear-gradient(135deg,#0ea5e9,#2563eb); }
+  .g-biogas { background:linear-gradient(135deg,#16a34a,#4ade80); } .g-chama { background:linear-gradient(135deg,#0f766e,#14b8a6); }
+  .fact { background:#f0fdf4; border-left:4px solid var(--bar); padding:10px 12px; border-radius:8px; font-size:14px; margin-bottom:12px; }
+  .calc { background:#f8fafc; border:1px solid var(--bd); border-radius:12px; padding:12px; margin-bottom:12px; font-size:14px; }
+  .calc input[type=range] { width:100%; accent-color:var(--g); } .calc .res { margin-top:6px; font-weight:600; color:var(--gd); }
+
+  /* assistant + voice */
+  .chat { height:52vh; min-height:280px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; padding:4px; }
+  .bub { max-width:85%; padding:10px 14px; border-radius:14px; line-height:1.45; white-space:pre-line; }
+  .bub.u { align-self:flex-end; background:var(--g); color:#fff; border-bottom-right-radius:4px; }
+  .bub.a { align-self:flex-start; background:#f1f5f9; border-bottom-left-radius:4px; }
+  .mic { width:112px; height:112px; border-radius:50%; font-size:42px; border:0; background:var(--g); color:#fff; margin:8px auto; display:block; }
+  .mic.rec { background:#dc2626; animation:pulse 1.2s infinite; } .mic:disabled { opacity:.6; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(220,38,38,.5); } 100% { box-shadow:0 0 0 24px rgba(220,38,38,0); } }
+  .phone { width:290px; margin:0 auto; background:#111; border-radius:28px; padding:16px 14px; color:#eaffea; }
+  .screen { background:#0b2a17; border-radius:10px; min-height:220px; padding:12px; white-space:pre-wrap; font-family:ui-monospace,monospace; font-size:13px; }
+  .phone input { margin-top:10px; background:#fff; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .tile { background:#fff; border:1px solid var(--bd); border-radius:14px; padding:18px 12px; text-align:center; font-weight:600; color:var(--gd); }
+
+  @media (max-width: 820px) {
+    .side { display:none; }
+    .top { display:flex; align-items:center; justify-content:space-between; padding:12px 16px; background:#fff; border-bottom:1px solid var(--bd); position:sticky; top:0; z-index:20; }
+    .top .logo { margin:0; font-size:21px; }
+    .bottom { display:flex; position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--bd); z-index:30; }
+    .bottom button { flex:1; background:none; border:0; padding:14px 4px 16px; color:#475569; font-size:14px; }
+    .bottom button.on { color:var(--g); font-weight:700; }
+    .content { padding:16px 16px 96px; }
+    .stats { grid-template-columns:1fr 1fr; gap:12px; } .big { font-size:24px; }
+    .hide-sm { display:none; } .flow { grid-template-columns:1fr 1fr; }
+    .login .card { padding:26px 20px; } .grid2 { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="app"><div class="boot">Loading GreenChama…</div></div>
+
+<script>
+/* ============ Text (English / Kiswahili) ============ */
+const L = {
+  en: {
+    nav_dashboard:"Dashboard", nav_contributions:"Contributions", nav_marketplace:"Marketplace", nav_loans:"Green loans", nav_impact:"Impact",
+    nav_learn:"Learn", nav_assistant:"Assistant", nav_voice:"Voice", nav_ussd:"USSD demo",
+    b_home:"Home", b_ledger:"Ledger", b_market:"Market", b_impact:"Impact", b_more:"More", signOut:"Sign out", moreTitle:"More",
+    tagline:"Transparent Group Savings for a Greener Future.", idPh:"Email or phone (+254…)", pwPh:"Password", signIn:"Sign in", orDemo:"or try the demo",
+    demoLogin:"Demo Login (Member: Wanjiku Kamau)", badLogin:"We couldn't sign you in. Check your details.", demoHint:"Demo members use the password demo1234.",
+    active:"Active Member", id:"ID", myContrib:"My Total Contributions", thisYear:"this year", remTarget:"My Remaining Target", ofAnnual:"of", annualTarget:"annual target",
+    availBal:"My Available Balance", withdrawable:"withdrawable", poolTitle:"Overall Chama Pool", poolSub:"members · shared green fund", funded:"funded", ofGoal:"of", goal:"goal",
+    recent:"Recent Chama contributions", member:"Member", date:"Date", amount:"Amount", ref:"M-Pesa Ref", status:"Status",
+    myTarget:"My Personal Target", contribute:"+ Contribute via M-Pesa", balance:"Balance", target:"Target", paid:"Paid", pending:"Pending", paidFull:"Paid in Full", confirmed:"Confirmed",
+    showEarlier:"Show earlier months", showLess:"Show fewer months",
+    payTitle:"Contribute via M-Pesa", amountLbl:"Amount (KES)", phoneLbl:"M-Pesa phone number", sendPrompt:"Send M-Pesa prompt", cancel:"Cancel",
+    waitTitle:"Check your phone", waitText:"An M-Pesa prompt was sent to", waitPin:"Enter your M-Pesa PIN to approve KES", waitSim:"Demo mode: the payment is confirmed automatically in a few seconds.",
+    doneTitle:"Contribution received", doneText:"Thank you! Your M-Pesa reference is", failTitle:"Payment not completed", tryAgain:"Try again", close:"Close", timeout:"We did not get a confirmation in time.",
+    heroLabel:"Chama project fund", heroSub:"Buy in bulk as a group: pooled orders can unlock supplier prices.", availSpend:"available to spend",
+    perUnit:"/unit", groupQuote:"Group quote available for 10+ units", sample:"Sample listing", reqQuote:"Request Chama Quote", quoteSent:"Quote requested ✓", quoteToast:"Quote request recorded (demo). The treasurer would be notified.",
+    loansTitle:"Apply for a green loan", loanRate:"Loan rate", maxLoan:"You can borrow up to", greenScore:"Green score", apply:"Apply", tooBig:"Above your limit",
+    approve:"Approve (group)", repay:"Mark repaid", loanReqs:"Loan requests", approved:"Approved", repaid:"Repaid", loanApplied:"Loan application sent to the chama for approval.",
+    impactTitle:"Your chama's impact, in plain words",
+    impactIntro:"When members save together, the chama can buy clean energy for households. This page shows what those purchases are doing: how many families are helped and roughly how much climate pollution is avoided.",
+    howItWorks:"How savings become impact",
+    flow:[["Members save","Monthly contributions build the shared pool."],["Chama decides","Members approve loans and bulk orders."],["Homes upgrade","Jikos, solar kits and biogas reach households."],["Climate gains","Less wood burned, cleaner air, less CO₂."]],
+    s_projects:"Green projects funded", s_projects_m:"Clean-energy products the chama has paid for. Each approved or repaid loan counts as one.",
+    s_households:"Households reached", s_households_m:"Families now using a cleaner product. We count one household per product (a demo assumption).",
+    s_co2:"CO₂ avoided per year", s_co2_u:"tonnes", s_co2_m:"Roughly how much carbon pollution these products prevent each year compared with burning wood, charcoal or kerosene. Illustrative estimates, not audited figures.",
+    s_funds:"Funds put to work", s_funds_m:"The total price of the products the chama has funded, in shillings.",
+    whatMeans:"What it means", bySource:"Where the impact comes from", cat_jiko:"Cleaner cooking (jikos)", cat_solar:"Solar power", cat_biogas:"Biogas",
+    scoreTitle:"Your chama's green score", scoreText:"The score goes up when the pool grows toward its goal, when projects get funded and when loans are repaid. A higher score means cheaper loans for every member.",
+    rateRule:"Loan rate: 12% below 65, 10% from 65, 8% from 80.", nextUnlock:"Next unlock", pointsToGo:"points to go for", nowBest:"You already have our best loan rate.",
+    improve:"How to raise it", tips:["Everyone pays their monthly target on time.","Fund another green product through the marketplace.","Repay approved loans on schedule."],
+    demoNote:"Numbers in this demo are sample data. Real figures would come from supplier records and verified monitoring.",
+    learnTitle:"Learn: small changes, big difference", learnIntro:"Four short stories about how a chama can power homes, clean the air and grow savings.",
+    calcIf:"If it saves your home", perMonth:"a month", calcPay:"Pays for itself in about", months:"months", calcFor:"Cheapest option", browse:"See in Marketplace",
+    poolCalcIf:"If each of our", poolCalcMid:"members saves", poolCalcRes:"In 6 months the pool grows by", poolCalcJikos:"That is enough for about", poolCalcJikos2:"jikos at KES", didYouKnow:"Did you know?",
+    learn:{
+      jiko:{ tag:"Clean cooking", title:"The stove that pays you back", story:"Many families cook on open fires that eat wood or charcoal and fill the kitchen with smoke. An improved jiko burns fuel more efficiently, so you buy less of it and breathe cleaner air.", fact:"Smoke from cooking fires is one of the biggest sources of indoor air pollution in homes. Better stoves cut it." },
+      solar:{ tag:"Solar power", title:"Sunshine instead of kerosene", story:"A small solar kit can run bright lights and charge phones. Children can study after dark, shops stay open later, and the monthly spend on kerosene and charging kiosks fades away.", fact:"Sunlight is free every day, and a solar kit keeps working for years once it is bought." },
+      biogas:{ tag:"Biogas", title:"Turn dung into cooking gas", story:"A biodigester takes cow dung and farm waste and turns it into clean gas for the kitchen. What is left over becomes a rich fertiliser, so one machine feeds both the stove and the shamba.", fact:"A biodigester captures gas that would otherwise escape into the air from rotting manure." },
+      chama:{ tag:"Saving together", title:"Why chamas make green bigger", story:"One household can rarely afford a solar system alone. A chama pools small amounts, buys in bulk and shares the risk. That is how the group can fund products none of us could buy alone.", fact:"Group orders can unlock better supplier prices. That is why the Marketplace asks for chama quotes." }
+    },
+    asstTitle:"Ask the assistant", asstHello:"Hi! Ask me about your savings, our pool, the green score or which clean-energy product to buy.", asstPh:"Type your question…", send:"Send", thinking:"Thinking…",
+    asstChips:["What should we buy for cooking?","How much have I saved?","How do I improve our green score?","What can I borrow?"], viewMarket:"View in Marketplace", viaGemini:"Answered by Gemini", viaBasic:"Basic mode (add GEMINI_API_KEY for full AI)",
+    voiceTitle:"Talk to GreenChama", voiceTap:"Tap to speak, tap again to stop", voiceRec:"Recording… tap to stop", voiceProc:"Working on it…", heard:"You said", answer:"Reply", replay:"Play reply again",
+    voiceTry:"Try: “how much have I saved”, “contribute 500”, “apply for a Jikokoa”, “green score”.", gemVoice:"Voice by Gemini", brVoice:"Browser voice (Gemini not available)",
+    micBlocked:"The microphone is blocked. Click the lock icon in the address bar, allow the microphone, then try again.", micNone:"No microphone was found.", micInsecure:"Open the app at http://localhost:3000 (the microphone needs localhost or https).", tooShort:"I didn't hear anything. Tap the mic and try again.", noSpeech:"I couldn't hear any words. Try again.", srFallback:"Gemini is not set up, so using your browser's speech recognition. Speak now.", srFail:"Voice recording needs GEMINI_API_KEY, or Chrome with speech recognition.",
+    dial:"Dial *384*1#", reply:"Reply…", ended:"Session ended", redial:"Dial again", ussdNote:"This calls the same /ussd endpoint that Africa's Talking uses, so it works offline for the demo.",
+    langName:"English", stkNote:"Wrong number? Edit it before sending."
+  },
+  sw: {
+    nav_dashboard:"Dashibodi", nav_contributions:"Michango", nav_marketplace:"Soko", nav_loans:"Mikopo ya kijani", nav_impact:"Athari",
+    nav_learn:"Jifunze", nav_assistant:"Msaidizi", nav_voice:"Sauti", nav_ussd:"Onyesho la USSD",
+    b_home:"Nyumbani", b_ledger:"Daftari", b_market:"Soko", b_impact:"Athari", b_more:"Zaidi", signOut:"Toka", moreTitle:"Zaidi",
+    tagline:"Akiba ya kikundi iliyo wazi kwa mustakabali wa kijani.", idPh:"Barua pepe au simu (+254…)", pwPh:"Nenosiri", signIn:"Ingia", orDemo:"au jaribu onyesho",
+    demoLogin:"Ingia kwa Onyesho (Mwanachama: Wanjiku Kamau)", badLogin:"Hatukuweza kukuingiza. Angalia taarifa zako.", demoHint:"Wanachama wa onyesho hutumia nenosiri demo1234.",
+    active:"Mwanachama Hai", id:"Kitambulisho", myContrib:"Jumla ya Michango Yangu", thisYear:"mwaka huu", remTarget:"Lengo Langu Lililobaki", ofAnnual:"kati ya", annualTarget:"lengo la mwaka",
+    availBal:"Salio Langu Linalopatikana", withdrawable:"linaloweza kutolewa", poolTitle:"Hazina ya Chama", poolSub:"wanachama · hazina ya kijani ya pamoja", funded:"imefadhiliwa", ofGoal:"kati ya", goal:"lengo",
+    recent:"Michango ya hivi karibuni ya Chama", member:"Mwanachama", date:"Tarehe", amount:"Kiasi", ref:"Kumb. ya M-Pesa", status:"Hali",
+    myTarget:"Lengo Langu Binafsi", contribute:"+ Changia kupitia M-Pesa", balance:"Salio", target:"Lengo", paid:"Imelipwa", pending:"Inasubiri", paidFull:"Imelipwa Kamili", confirmed:"Imethibitishwa",
+    showEarlier:"Onyesha miezi ya awali", showLess:"Onyesha miezi michache",
+    payTitle:"Changia kupitia M-Pesa", amountLbl:"Kiasi (KES)", phoneLbl:"Namba ya simu ya M-Pesa", sendPrompt:"Tuma ombi la M-Pesa", cancel:"Ghairi",
+    waitTitle:"Angalia simu yako", waitText:"Ombi la M-Pesa limetumwa kwa", waitPin:"Weka PIN yako ya M-Pesa kuidhinisha KES", waitSim:"Hali ya onyesho: malipo yanathibitishwa yenyewe baada ya sekunde chache.",
+    doneTitle:"Mchango umepokelewa", doneText:"Asante! Kumbukumbu yako ya M-Pesa ni", failTitle:"Malipo hayakukamilika", tryAgain:"Jaribu tena", close:"Funga", timeout:"Hatukupata uthibitisho kwa wakati.",
+    heroLabel:"Hazina ya mradi wa chama", heroSub:"Nunua kwa jumla kama kikundi: oda za pamoja zinaweza kupunguza bei.", availSpend:"zinazopatikana kutumia",
+    perUnit:"/kimoja", groupQuote:"Bei ya kikundi kwa vipande 10+", sample:"Orodha ya mfano", reqQuote:"Omba Bei ya Chama", quoteSent:"Ombi limetumwa ✓", quoteToast:"Ombi la bei limerekodiwa (onyesho). Mweka hazina angearifiwa.",
+    loansTitle:"Omba mkopo wa kijani", loanRate:"Riba ya mkopo", maxLoan:"Unaweza kukopa hadi", greenScore:"Alama ya kijani", apply:"Omba", tooBig:"Juu ya kikomo chako",
+    approve:"Idhinisha (kikundi)", repay:"Weka imelipwa", loanReqs:"Maombi ya mikopo", approved:"Imeidhinishwa", repaid:"Imelipwa", loanApplied:"Ombi la mkopo limetumwa kwa chama kuidhinishwa.",
+    impactTitle:"Athari ya chama chenu, kwa maneno rahisi",
+    impactIntro:"Wanachama wanapoweka akiba pamoja, chama kinaweza kununua nishati safi kwa kaya. Ukurasa huu unaonyesha athari za ununuzi huo: kaya ngapi zimesaidiwa na ni uchafuzi kiasi gani wa tabianchi umezuiwa.",
+    howItWorks:"Akiba inavyogeuka kuwa athari",
+    flow:[["Wanachama wanaweka akiba","Michango ya kila mwezi hujenga hazina ya pamoja."],["Chama kinaamua","Wanachama huidhinisha mikopo na oda za jumla."],["Nyumba zinaboreshwa","Majiko, sola na biogesi hufika kwenye kaya."],["Faida kwa tabianchi","Kuni kidogo, hewa safi, CO₂ kidogo."]],
+    s_projects:"Miradi ya kijani iliyofadhiliwa", s_projects_m:"Bidhaa za nishati safi ambazo chama kimelipia. Kila mkopo ulioidhinishwa au kulipwa huhesabiwa kama mmoja.",
+    s_households:"Kaya zilizofikiwa", s_households_m:"Familia zinazotumia bidhaa safi zaidi sasa. Tunahesabu kaya moja kwa kila bidhaa (dhana ya onyesho).",
+    s_co2:"CO₂ inayopunguzwa kwa mwaka", s_co2_u:"tani", s_co2_m:"Takriban kiasi cha uchafuzi wa kaboni ambacho bidhaa hizi huzuia kila mwaka ikilinganishwa na kuchoma kuni, makaa au mafuta ya taa. Ni makadirio, si takwimu zilizokaguliwa.",
+    s_funds:"Fedha zilizotumika", s_funds_m:"Jumla ya bei ya bidhaa ambazo chama kimefadhili, kwa shilingi.",
+    whatMeans:"Maana yake", bySource:"Athari inatoka wapi", cat_jiko:"Upishi safi (majiko)", cat_solar:"Nguvu ya jua", cat_biogas:"Biogesi",
+    scoreTitle:"Alama ya kijani ya chama chenu", scoreText:"Alama hupanda hazina inapokaribia lengo, miradi inapofadhiliwa na mikopo inapolipwa. Alama ya juu humaanisha mikopo nafuu kwa kila mwanachama.",
+    rateRule:"Riba: 12% chini ya 65, 10% kuanzia 65, 8% kuanzia 80.", nextUnlock:"Hatua inayofuata", pointsToGo:"pointi zaidi kufikia", nowBest:"Tayari una riba yetu nafuu zaidi.",
+    improve:"Jinsi ya kuiongeza", tips:["Kila mtu alipe lengo lake la mwezi kwa wakati.","Fadhili bidhaa nyingine ya kijani kupitia soko.","Lipa mikopo iliyoidhinishwa kwa ratiba."],
+    demoNote:"Namba za onyesho hili ni data ya mfano. Takwimu halisi zingetoka kwa rekodi za wasambazaji na ufuatiliaji uliothibitishwa.",
+    learnTitle:"Jifunze: mabadiliko madogo, tofauti kubwa", learnIntro:"Hadithi nne fupi kuhusu jinsi chama kinavyoweza kuwasha nyumba, kusafisha hewa na kukuza akiba.",
+    calcIf:"Ikiokoa nyumbani kwako", perMonth:"kwa mwezi", calcPay:"Inajilipia baada ya takriban", months:"miezi", calcFor:"Chaguo nafuu zaidi", browse:"Tazama Sokoni",
+    poolCalcIf:"Kama kila mmoja wa wanachama", poolCalcMid:"ataweka", poolCalcRes:"Baada ya miezi 6 hazina inakua kwa", poolCalcJikos:"Hiyo inatosha takriban", poolCalcJikos2:"majiko kwa KES", didYouKnow:"Je, ulijua?",
+    learn:{
+      jiko:{ tag:"Upishi safi", title:"Jiko linalokulipa", story:"Familia nyingi hupika kwa moto wa wazi unaotumia kuni au makaa na kujaza jiko moshi. Jiko bora huchoma nishati kwa ufanisi zaidi, hivyo unanunua kidogo na kuvuta hewa safi.", fact:"Moshi wa moto wa kupikia ni moja ya vyanzo vikubwa vya uchafuzi wa hewa ndani ya nyumba. Majiko bora huupunguza." },
+      solar:{ tag:"Nguvu ya jua", title:"Jua badala ya mafuta ya taa", story:"Kifurushi kidogo cha sola kinaweza kuwasha taa angavu na kuchaji simu. Watoto husoma usiku, maduka hubaki wazi, na gharama za mafuta ya taa na vioski vya kuchaji hupungua.", fact:"Jua ni bure kila siku, na kifurushi cha sola kinaendelea kufanya kazi kwa miaka mingi baada ya kununuliwa." },
+      biogas:{ tag:"Biogesi", title:"Geuza samadi kuwa gesi ya kupikia", story:"Mtambo wa biogesi huchukua samadi ya ng'ombe na taka za shambani na kuzigeuza kuwa gesi safi ya jikoni. Kinachobaki ni mbolea nzuri, kwa hivyo mtambo mmoja unalisha jiko na shamba.", fact:"Mtambo wa biogesi hunasa gesi ambayo ingetoka hewani kutoka kwa samadi inayooza." },
+      chama:{ tag:"Kuweka akiba pamoja", title:"Kwa nini vyama hukuza kijani", story:"Kaya moja mara chache inaweza kumudu mfumo wa sola peke yake. Chama huunganisha kiasi kidogo, hununua kwa jumla na kugawana hatari. Ndivyo kikundi kinavyofadhili bidhaa ambazo hakuna mmoja wetu angeweza peke yake.", fact:"Oda za kikundi zinaweza kupata bei nafuu kutoka kwa wasambazaji. Ndiyo maana Soko huomba bei za chama." }
+    },
+    asstTitle:"Uliza msaidizi", asstHello:"Habari! Niulize kuhusu akiba yako, hazina yetu, alama ya kijani au bidhaa ya nishati safi ya kununua.", asstPh:"Andika swali lako…", send:"Tuma", thinking:"Inafikiri…",
+    asstChips:["Tununue nini kwa kupikia?","Nimechangia kiasi gani?","Tunaboreshaje alama ya kijani?","Naweza kukopa kiasi gani?"], viewMarket:"Tazama Sokoni", viaGemini:"Jibu kutoka Gemini", viaBasic:"Hali ya msingi (weka GEMINI_API_KEY kwa AI kamili)",
+    voiceTitle:"Ongea na GreenChama", voiceTap:"Gusa kuongea, gusa tena kusimamisha", voiceRec:"Inarekodi… gusa kusimamisha", voiceProc:"Inashughulikia…", heard:"Ulisema", answer:"Jibu", replay:"Cheza jibu tena",
+    voiceTry:"Jaribu: “nimechangia kiasi gani”, “changia 500”, “omba Jikokoa”, “alama ya kijani”.", gemVoice:"Sauti ya Gemini", brVoice:"Sauti ya kivinjari (Gemini haipatikani)",
+    micBlocked:"Maikrofoni imezuiwa. Bofya ikoni ya kufuli kwenye upau wa anwani, ruhusu maikrofoni, kisha jaribu tena.", micNone:"Hakuna maikrofoni iliyopatikana.", micInsecure:"Fungua programu kwa http://localhost:3000 (maikrofoni inahitaji localhost au https).", tooShort:"Sikusikia chochote. Gusa maikrofoni ujaribu tena.", noSpeech:"Sikusikia maneno. Jaribu tena.", srFallback:"Gemini haijawekwa, kwa hivyo tunatumia utambuzi wa sauti wa kivinjari. Ongea sasa.", srFail:"Kurekodi sauti kunahitaji GEMINI_API_KEY, au Chrome yenye utambuzi wa sauti.",
+    dial:"Piga *384*1#", reply:"Jibu…", ended:"Kipindi kimeisha", redial:"Piga tena", ussdNote:"Hii inaita /ussd ile ile ya Africa's Talking, kwa hivyo inafanya kazi bila mtandao kwenye onyesho.",
+    langName:"Kiswahili", stkNote:"Namba si sahihi? Ibadilishe kabla ya kutuma."
+  }
+};
+const MONTHS = { en:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], sw:["Jan","Feb","Mac","Apr","Mei","Jun","Jul","Ago","Sep","Okt","Nov","Des"] };
+const MONTHS_LONG = { en:["January","February","March","April","May","June","July","August","September","October","November","December"], sw:["Januari","Februari","Machi","Aprili","Mei","Juni","Julai","Agosti","Septemba","Oktoba","Novemba","Desemba"] };
+
+/* ============ State + helpers ============ */
+let S = { lang:"en", memberId:null, tab:"dashboard", data:null, toast:"", modal:null, showAll:false, chat:[], chatBusy:false, loginError:"" };
+let V = { state:"idle", heard:"", reply:"", error:"", engine:"" };
+let U = { steps:[], screen:"", ended:false };
+try { S.memberId = Number(localStorage.getItem("gc_member")) || null; S.lang = localStorage.getItem("gc_lang") || "en"; } catch (e) {}
+const store = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+const t = (k) => (L[S.lang][k] !== undefined ? L[S.lang][k] : L.en[k] !== undefined ? L.en[k] : k);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const num = (x) => Number(x).toLocaleString("en-US");
+const kes = (x) => "KES " + num(x);
+const fmtDate = (iso) => `${iso.slice(8, 10)} ${MONTHS[S.lang][+iso.slice(5, 7) - 1]}`;
+const fmtMonth = (key) => `${MONTHS_LONG[S.lang][+key.slice(5) - 1]} ${key.slice(0, 4)}`;
+const val = (id) => (document.getElementById(id) || {}).value || "";
+const localPhone = (p) => "0" + String(p).replace(/\D/g, "").slice(-9);
+const catName = (c) => S.data.categories[c][S.lang];
+
+async function api(url, body) {
+  const r = await fetch(url, { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.error || "Something went wrong"); e.status = r.status; throw e; }
+  return j;
+}
+async function load() {
+  if (!S.memberId) return render();
+  try { S.data = await (await fetch("/api/state?memberId=" + S.memberId)).json(); } catch (e) { return; }
+  render();
+}
+function toast(msg) { S.toast = msg; render(); setTimeout(() => { S.toast = ""; render(); }, 3200); }
+
+const leaf = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.5 6-7 3-1.1 5-3 6-5"/></svg>`;
+
+/* ============ Views ============ */
+const views = {
+  dashboard() {
+    const d = S.data, m = d.me, pct = Math.min(100, d.pool / d.chama.goal * 100);
+    return `
+    <div class="card row"><div class="avatar big">${m.initials}</div>
+      <div class="grow"><div class="h3">${esc(m.name)}</div><div class="muted sm">${esc(d.chama.name)} · ${t("id")} ${m.code}</div></div>
+      <span class="badge">${t("active")}</span></div>
+    <div class="stats">
+      <div class="card"><div class="muted sm">${t("myContrib")}</div><div class="big">${kes(m.contributed)}</div><div class="muted sm">${t("thisYear")}</div></div>
+      <div class="card"><div class="muted sm">${t("remTarget")}</div><div class="big">${kes(m.remaining)}</div><div class="muted sm">${t("ofAnnual")} ${kes(d.chama.annualTarget)} ${t("annualTarget")}</div></div>
+      <div class="card"><div class="muted sm">${t("availBal")}</div><div class="big">${kes(m.available)}</div><div class="muted sm">${t("withdrawable")}</div></div>
+      <div class="card stat dark"><div class="muted sm">${t("poolTitle")}</div><div class="big">${kes(d.pool)}</div><div class="muted sm">${d.memberCount} ${t("poolSub")}</div></div>
+    </div>
+    <div class="card"><div class="row between wrap"><div class="h3">${esc(d.chama.project)}</div><div class="green b">${pct.toFixed(1)}% ${t("funded")}</div></div>
+      <div class="bar"><i style="width:${pct}%"></i></div><div class="muted sm">${kes(d.pool)} ${t("ofGoal")} ${kes(d.chama.goal)} ${t("goal")}</div></div>
+    <div class="card"><div class="h3">${t("recent")}</div>
+      <table><tr><th>${t("member")}</th><th>${t("date")}</th><th>${t("amount")}</th><th class="hide-sm">${t("ref")}</th></tr>
+      ${d.recent.map((r) => `<tr><td>${esc(r.name)}</td><td>${fmtDate(r.date)}</td><td class="b">${kes(r.amount)}</td><td class="hide-sm">${esc(r.ref)}</td></tr>`).join("")}</table></div>`;
+  },
+
+  contributions() {
+    const d = S.data, m = d.me, pct = Math.min(100, m.contributed / d.chama.annualTarget * 100);
+    const months = S.showAll ? m.months : m.months.slice(0, 3);
+    return `
+    <div class="card"><div class="row between wrap"><div class="h3">${t("myTarget")}</div><button class="btn" onclick="openPay()">${t("contribute")}</button></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="muted sm">${kes(m.contributed)} / ${kes(d.chama.annualTarget)} (${Math.round(pct)}%) · ${t("balance")} ${kes(m.available)}</div></div>
+    ${months.map((mo) => `
+      <div class="card"><div class="row between wrap"><div class="h3">${fmtMonth(mo.key)}</div>
+        <div class="muted sm">${t("target")} ${kes(mo.target)} · ${t("paid")} ${kes(mo.paid)}</div>
+        <span class="badge ${mo.status === "paid" ? "" : "warn"}">${mo.status === "paid" ? t("paidFull") : t("pending")}</span></div>
+        <table><tr><th>${t("date")}</th><th>${t("ref")}</th><th>${t("amount")}</th><th>${t("status")}</th></tr>
+        ${mo.items.map((i) => `<tr><td>${fmtDate(i.date)}</td><td>${esc(i.ref)}</td><td class="b">${num(i.amount)}</td><td><span class="badge">${t("confirmed")}</span></td></tr>`).join("")}</table></div>`).join("")}
+    ${m.months.length > 3 ? `<button class="btn alt block" onclick="S.showAll=!S.showAll;render()">${S.showAll ? t("showLess") : t("showEarlier")}</button>` : ""}`;
+  },
+
+  marketplace() {
+    const d = S.data;
+    const sections = Object.keys(d.categories).map((c) => `
+      <div class="sec">${esc(catName(c))}</div>
+      <div class="grid2">${d.products.filter((p) => p.cat === c).map((p) => {
+        const asked = d.quotes.includes(p.id);
+        return `<div class="card"><div class="row between"><div class="h3">${esc(p.maker)}</div><span class="badge gray">${t("sample")}</span></div>
+          <div style="margin:6px 0">${esc(p.name)}</div><div class="price">${kes(p.price)} <small>${t("perUnit")}</small></div>
+          <div class="muted sm" style="margin:6px 0">${t("groupQuote")}</div><div class="muted sm" style="margin-bottom:12px">${esc(p.city)}</div>
+          <button class="btn block" ${asked ? "disabled" : ""} onclick="reqQuote('${p.id}')">${asked ? t("quoteSent") : t("reqQuote")}</button></div>`;
+      }).join("")}</div>`).join("");
+    return `<div class="card hero"><div class="muted sm">${t("heroLabel")}</div><div class="big">${kes(d.pool)} ${t("availSpend")}</div><div class="muted sm">${t("heroSub")}</div></div>${sections}`;
+  },
+
+  loans() {
+    const d = S.data, m = d.me;
+    return `
+    <div class="card"><div class="h3">${t("loansTitle")}</div>
+      <div class="row wrap muted sm" style="margin:8px 0 4px"><span>${t("greenScore")}: <b>${d.score}/100</b></span><span>${t("loanRate")}: <b>${d.rate}%</b></span><span>${t("maxLoan")} <b>${kes(m.maxLoan)}</b></span></div>
+      ${d.products.map((p) => `<div class="row between" style="padding:10px 0;border-top:1px solid #f1f5f9"><div><div class="b">${esc(p.name)}</div><div class="muted sm">${esc(p.maker)} · ${kes(p.price)}</div></div>
+        <button class="btn sm" ${p.price > m.maxLoan ? "disabled" : ""} onclick="applyLoan('${p.id}')">${p.price > m.maxLoan ? t("tooBig") : t("apply")}</button></div>`).join("")}</div>
+    <div class="card"><div class="h3">${t("loanReqs")}</div>
+      ${d.loans.map((l) => {
+        const act = l.status === "pending" ? `<button class="btn alt sm" onclick="loanAct(${l.id},'approve')">${t("approve")}</button>` : l.status === "approved" ? `<button class="btn alt sm" onclick="loanAct(${l.id},'repay')">${t("repay")}</button>` : "";
+        return `<div class="row between wrap" style="padding:10px 0;border-top:1px solid #f1f5f9"><div><div class="b">${esc(l.memberName)}</div><div class="muted sm">${esc(l.productName)} · ${kes(l.price)}</div></div>
+          <div class="row"><span class="badge ${l.status === "pending" ? "warn" : ""}">${t(l.status)}</span>${act}</div></div>`;
+      }).join("")}</div>`;
+  },
+
+  impact() {
+    const d = S.data, i = d.impact, max = Math.max(1, ...Object.values(i.byCat));
+    const stat = (key, value, unit) => `<div class="card"><div class="muted sm">${t(key)}</div><div class="big">${value}${unit ? ` <span class="sm muted">${unit}</span>` : ""}</div>
+      <div class="expl"><b>${t("whatMeans")}:</b> ${t(key + "_m")}</div></div>`;
+    const toNext = d.nextRateAt ? d.nextRateAt - d.score : 0;
+    return `
+    <div class="card"><div class="h3">${t("impactTitle")}</div><p class="expl">${t("impactIntro")}</p>
+      <div class="sm b" style="margin-top:14px">${t("howItWorks")}</div>
+      <div class="flow">${t("flow").map((s, n2) => `<div class="step"><span class="n">${n2 + 1}</span><b>${s[0]}</b>${s[1]}</div>`).join("")}</div></div>
+    <div class="grid2" style="margin-bottom:16px">
+      ${stat("s_projects", i.projects)}${stat("s_households", i.households)}${stat("s_co2", i.co2, t("s_co2_u"))}${stat("s_funds", kes(i.fundsDeployed))}</div>
+    <div class="card"><div class="h3">${t("bySource")}</div>
+      ${["jiko", "solar", "biogas"].map((c) => `<div class="catbar"><span style="width:150px">${t("cat_" + c)}</span><div class="bar"><i style="width:${i.byCat[c] / max * 100}%"></i></div><b>${i.byCat[c]}</b></div>`).join("")}</div>
+    <div class="card"><div class="row between wrap"><div class="h3">${t("scoreTitle")}</div><div class="big green" style="margin:0">${d.score}/100</div></div>
+      <div class="bar"><i style="width:${d.score}%"></i></div>
+      <p class="expl">${t("scoreText")}</p><p class="expl"><b>${t("rateRule")}</b> ${d.nextRateAt ? `${t("nextUnlock")}: ${toNext} ${t("pointsToGo")} ${d.nextRateAt}.` : t("nowBest")}</p>
+      <div class="sm b" style="margin-top:10px">${t("improve")}</div><ul class="expl" style="margin:6px 0 0;padding-left:18px">${t("tips").map((x) => `<li>${x}</li>`).join("")}</ul></div>
+    <p class="muted sm">${t("demoNote")}</p>`;
+  },
+
+  learn() {
+    const d = S.data;
+    const min = (c) => Math.min(...d.products.filter((p) => p.cat === c).map((p) => p.price));
+    const card = (c) => {
+      const x = t("learn")[c.id];
+      const calc = c.kind === "payback"
+        ? `<div class="calc"><label>${t("calcIf")} <b id="v_${c.id}">1,000</b> ${t("perMonth")}</label><input type="range" id="r_${c.id}" min="200" max="3000" step="100" value="1000" oninput="learnCalc('${c.id}')"><div class="res" id="o_${c.id}"></div></div>`
+        : `<div class="calc"><label>${t("poolCalcIf")} ${d.memberCount} ${t("poolCalcMid")} <b id="v_${c.id}">1,000</b> ${t("perMonth")}</label><input type="range" id="r_${c.id}" min="500" max="5000" step="500" value="1000" oninput="learnCalc('${c.id}')"><div class="res" id="o_${c.id}"></div></div>`;
+      return `<div class="card lc"><div class="art ${c.grad}"><span class="pill">${x.tag}</span>${ART[c.id]}</div>
+        <div class="body"><h3>${x.title}</h3><p>${x.story}</p>
+        <div class="fact"><b>${t("didYouKnow")}</b> ${x.fact}</div>${calc}
+        <button class="btn alt block" onclick="go('marketplace')">${t("browse")}</button></div></div>`;
+    };
+    return `<div class="card"><div class="h3">${t("learnTitle")}</div><p class="expl">${t("learnIntro")}</p></div>
+      <div class="grid2">${LEARN.map(card).join("")}</div>`;
+  },
+
+  assistant() {
+    const hello = `<div class="bub a">${t("asstHello")}</div>`;
+    const msgs = S.chat.map((m) => m.role === "user" ? `<div class="bub u">${esc(m.text)}</div>`
+      : `<div class="bub a">${esc(m.text)}${(m.products || []).length ? `<div class="chips">${m.products.map((id) => `<button class="chip" onclick="go('marketplace')">${esc(S.data.products.find((p) => p.id === id).name)} → ${t("viewMarket")}</button>`).join("")}</div>` : ""}
+        <div class="muted sm" style="margin-top:6px">${m.source === "gemini" ? t("viaGemini") : t("viaBasic")}</div></div>`).join("");
+    return `<div class="card"><div class="h3" style="margin-bottom:10px">${t("asstTitle")}</div>
+      <div class="chat" id="chat">${hello}${msgs}${S.chatBusy ? `<div class="bub a muted">${t("thinking")}</div>` : ""}</div>
+      ${S.chat.length === 0 ? `<div class="chips">${t("asstChips").map((q) => `<button class="chip" onclick="chatSend(this.textContent)">${esc(q)}</button>`).join("")}</div>` : ""}
+      <div class="row" style="margin-top:12px"><input type="text" id="chat-in" placeholder="${t("asstPh")}" onkeydown="if(event.key==='Enter')chatSend()"><button class="btn" onclick="chatSend()" ${S.chatBusy ? "disabled" : ""}>${t("send")}</button></div></div>`;
+  },
+
+  voice() {
+    const rec = V.state === "recording", busy = V.state === "processing";
+    return `<div class="card" style="text-align:center"><div class="h3">${t("voiceTitle")}</div>
+      <button class="mic ${rec ? "rec" : ""}" ${busy ? "disabled" : ""} onclick="voiceToggle()">${rec ? "⏹" : "🎙️"}</button>
+      <div class="muted">${rec ? t("voiceRec") : busy ? t("voiceProc") : t("voiceTap")}</div>
+      ${V.error ? `<div class="err">${esc(V.error)}</div>` : ""}
+      ${V.heard ? `<div class="card" style="margin:16px 0 0;text-align:left"><div class="muted sm">${t("heard")}</div><div>${esc(V.heard)}</div></div>` : ""}
+      ${V.reply ? `<div class="card" style="margin:10px 0 0;text-align:left"><div class="muted sm">${t("answer")}</div><div style="white-space:pre-line">${esc(V.reply)}</div>
+        <button class="btn alt sm" style="margin-top:10px" onclick="speak(V.reply)">▶ ${t("replay")}</button></div>` : ""}
+      <p class="muted sm">${t("voiceTry")}</p>
+      ${V.engine ? `<p class="muted sm">${V.engine === "gemini" ? t("gemVoice") : t("brVoice")}</p>` : ""}</div>`;
+  },
+
+  ussd() {
+    const body = U.screen || "";
+    return `<div class="card"><div class="phone"><div class="screen">${esc(body) || "&nbsp;"}</div>
+      ${U.screen === "" ? `<button class="btn block" style="margin-top:10px" onclick="ussdDial()">${t("dial")}</button>`
+        : U.ended ? `<p style="margin:10px 0 4px">${t("ended")}</p><button class="btn block" onclick="ussdDial()">${t("redial")}</button>`
+        : `<input type="text" id="ur" placeholder="${t("reply")}" onkeydown="if(event.key==='Enter')ussdReply()"><button class="btn block" style="margin-top:8px" onclick="ussdReply()">${t("send")}</button>`}
+      </div><p class="muted sm" style="text-align:center">${t("ussdNote")}</p></div>`;
+  },
+
+  more() {
+    const items = ["loans", "learn", "assistant", "voice", "ussd"];
+    return `<div class="h3" style="margin-bottom:12px">${t("moreTitle")}</div>
+      <div class="tiles">${items.map((k) => `<button class="tile" onclick="go('${k}')">${t("nav_" + k)}</button>`).join("")}</div>
+      <div class="card" style="margin-top:16px">${langToggle()}</div>
+      <button class="btn alt block" onclick="signOut()">${t("signOut")}</button>`;
+  },
+};
+
+/* ============ Learn illustrations ============ */
+const ART = {
+  jiko: `<svg viewBox="0 0 200 120"><rect x="60" y="62" width="80" height="44" rx="8" fill="#fff" opacity=".95"/><rect x="52" y="54" width="96" height="12" rx="6" fill="#fff"/><path d="M100 14c10 14 18 18 14 32-3 9-12 12-14 12s-14-3-14-14c0-10 8-14 14-30z" fill="#fde047"/><path d="M100 32c5 7 9 9 7 16-2 4-6 6-7 6s-7-2-7-7c0-5 4-7 7-15z" fill="#fb923c"/><rect x="84" y="82" width="32" height="18" rx="4" fill="#f59e0b" opacity=".35"/></svg>`,
+  solar: `<svg viewBox="0 0 200 120"><circle cx="150" cy="34" r="16" fill="#fde047"/><g stroke="#fde047" stroke-width="4" stroke-linecap="round"><path d="M150 6v8M150 54v8M122 34h8M170 34h8M130 14l6 6M164 48l6 6M170 14l-6 6M136 48l-6 6"/></g><path d="M30 100L52 56H130L116 100Z" fill="#1e3a8a"/><path d="M42 78h84M52 56L42 100M82 56L76 100M112 56L106 100" stroke="#93c5fd" stroke-width="2" fill="none"/></svg>`,
+  biogas: `<svg viewBox="0 0 200 120"><path d="M40 96V70a60 40 0 0 1 120 0v26z" fill="#fff" opacity=".95"/><path d="M40 96h120" stroke="#15803d" stroke-width="4"/><rect x="96" y="24" width="8" height="24" fill="#fff"/><path d="M100 2c7 8 12 12 9 21-2 6-8 7-9 7s-9-2-9-9c0-6 5-9 9-19z" fill="#fde047"/><path d="M70 82c10-8 20-8 30 0s20 8 30 0" stroke="#22c55e" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`,
+  chama: `<svg viewBox="0 0 200 120"><g fill="#fff"><circle cx="70" cy="40" r="13"/><circle cx="100" cy="32" r="15"/><circle cx="130" cy="40" r="13"/><path d="M48 84a22 22 0 0 1 44 0z"/><path d="M76 82a24 24 0 0 1 48 0z"/><path d="M108 84a22 22 0 0 1 44 0z"/></g><g fill="#fde047" stroke="#ca8a04" stroke-width="2"><ellipse cx="100" cy="108" rx="28" ry="7"/><ellipse cx="100" cy="101" rx="28" ry="7"/><ellipse cx="100" cy="94" rx="28" ry="7"/></g></svg>`,
+};
+const LEARN = [
+  { id:"jiko", cat:"jiko", grad:"g-jiko", kind:"payback" },
+  { id:"solar", cat:"solar", grad:"g-solar", kind:"payback" },
+  { id:"biogas", cat:"biogas", grad:"g-biogas", kind:"payback" },
+  { id:"chama", cat:"jiko", grad:"g-chama", kind:"pool" },
+];
+function learnCalc(id) {
+  const c = LEARN.find((x) => x.id === id), d = S.data;
+  const v = Number(val("r_" + id));
+  document.getElementById("v_" + id).textContent = num(v);
+  const price = Math.min(...d.products.filter((p) => p.cat === c.cat).map((p) => p.price));
+  const out = document.getElementById("o_" + id);
+  if (c.kind === "payback") {
+    out.textContent = `${t("calcPay")} ${Math.ceil(price / v)} ${t("months")} (${t("calcFor")}: ${kes(price)})`;
+  } else {
+    const total = v * d.memberCount * 6;
+    out.textContent = `${t("poolCalcRes")} ${kes(total)}. ${t("poolCalcJikos")} ${Math.floor(total / price)} ${t("poolCalcJikos2")} ${num(price)}.`;
+  }
+}
+
+/* ============ Shell ============ */
+const NAV = ["dashboard", "contributions", "marketplace", "loans", "impact", "learn", "assistant", "voice", "ussd"];
+const BOTTOM = [["dashboard", "b_home"], ["contributions", "b_ledger"], ["marketplace", "b_market"], ["impact", "b_impact"], ["more", "b_more"]];
+const langToggle = () => `<div class="lang"><button class="${S.lang === "en" ? "on" : ""}" onclick="setLang('en')">English</button><button class="${S.lang === "sw" ? "on" : ""}" onclick="setLang('sw')">Kiswahili</button></div>`;
+
+function loginView() {
+  return `<div class="login"><div class="card"><div class="logo">${leaf(30)} GreenChama</div><p class="tag">${t("tagline")}</p>
+    <input type="text" id="li-id" placeholder="${t("idPh")}" autocomplete="username"><input type="password" id="li-pw" placeholder="${t("pwPh")}" onkeydown="if(event.key==='Enter')doLogin(false)">
+    <button class="btn block" onclick="doLogin(false)">${t("signIn")}</button>
+    ${S.loginError ? `<div class="err">${S.loginError}<br><span class="muted sm">${t("demoHint")}</span></div>` : ""}
+    <div class="or">${t("orDemo")}</div><button class="btn alt block" onclick="doLogin(true)">${t("demoLogin")}</button>
+    <div style="margin-top:14px">${langToggle()}</div></div></div>`;
+}
+
+function modalView() {
+  const m = S.modal;
+  if (!m) return "";
+  let body = "";
+  if (m.step === "form") {
+    body = `<div class="h3">${t("payTitle")}</div>
+      <label>${t("amountLbl")}</label><input type="number" id="pay-amt" min="1" value="${esc(m.amount)}">
+      <div class="chips">${[500, 1000, 2000, 5000].map((a) => `<button class="chip" onclick="document.getElementById('pay-amt').value=${a}">${num(a)}</button>`).join("")}</div>
+      <label>${t("phoneLbl")}</label><input type="tel" id="pay-phone" value="${esc(m.phone)}" placeholder="07XX XXX XXX"><div class="muted sm" style="margin-top:6px">${t("stkNote")}</div>
+      ${m.err ? `<div class="err">${esc(m.err)}</div>` : ""}
+      <div class="row" style="margin-top:16px"><button class="btn alt" onclick="closeModal()">${t("cancel")}</button><button class="btn grow" ${m.busy ? "disabled" : ""} onclick="sendPay()">${t("sendPrompt")}</button></div>`;
+  } else if (m.step === "wait") {
+    body = `<div class="h3">${t("waitTitle")}</div><div class="spin"></div>
+      <p>${t("waitText")} <b>${esc(localPhone(m.phone))}</b>. ${t("waitPin")} ${num(m.amount)}.</p>
+      ${m.mode === "simulated" ? `<p class="muted sm">${t("waitSim")}</p>` : ""}
+      <button class="btn alt block" onclick="closeModal()">${t("close")}</button>`;
+  } else if (m.step === "done") {
+    body = `<div class="h3 ok">✓ ${t("doneTitle")}</div><p>${t("doneText")} <b>${esc(m.ref)}</b>.</p><div class="big">${kes(m.amount)}</div>
+      <button class="btn block" style="margin-top:14px" onclick="closeModal()">${t("close")}</button>`;
+  } else {
+    body = `<div class="h3">${t("failTitle")}</div><p class="muted">${esc(m.reason || "")}</p>
+      <div class="row"><button class="btn alt" onclick="closeModal()">${t("close")}</button><button class="btn grow" onclick="openPay()">${t("tryAgain")}</button></div>`;
+  }
+  return `<div class="ov"><div class="md">${body}</div></div>`;
+}
+
+function render() {
+  const app = document.getElementById("app");
+  document.documentElement.lang = S.lang === "sw" ? "sw" : "en";
+  if (!S.memberId) { app.innerHTML = loginView(); return; }
+  if (!S.data) { app.innerHTML = `<div class="boot">Loading GreenChama…</div>`; return; }
+  const moreTabs = ["more", "loans", "learn", "assistant", "voice", "ussd"];
+  app.innerHTML = `<div class="shell">
+    <aside class="side"><div class="logo">${leaf(26)} GreenChama</div>
+      <div class="navs">${NAV.map((k) => `<button class="nav ${S.tab === k ? "on" : ""}" onclick="go('${k}')">${t("nav_" + k)}</button>`).join("")}</div>
+      <div class="side-foot">${langToggle()}<button class="nav" style="width:100%" onclick="signOut()">${t("signOut")}</button></div></aside>
+    <div class="main"><header class="top"><div class="logo">${leaf(24)} GreenChama</div><div class="avatar">${S.data.me.initials}</div></header>
+      <main class="content">${views[S.tab]()}</main></div>
+    <nav class="bottom">${BOTTOM.map(([k, label]) => `<button class="${(k === "more" ? moreTabs.includes(S.tab) : S.tab === k) ? "on" : ""}" onclick="go('${k}')">${t(label)}</button>`).join("")}</nav>
+    ${modalView()}${S.toast ? `<div class="toast">${esc(S.toast)}</div>` : ""}</div>`;
+  if (S.tab === "learn") LEARN.forEach((c) => learnCalc(c.id));
+  if (S.tab === "assistant") { const c = document.getElementById("chat"); if (c) c.scrollTop = c.scrollHeight; }
+}
+
+/* ============ Actions ============ */
+function go(tab) { S.tab = tab; window.scrollTo(0, 0); render(); }
+function setLang(l) { S.lang = l; store("gc_lang", l); render(); }
+function signOut() { S.memberId = null; S.data = null; S.modal = null; S.chat = []; V = { state:"idle", heard:"", reply:"", error:"", engine:"" }; U = { steps:[], screen:"", ended:false }; store("gc_member", ""); render(); }
+async function doLogin(demo) {
+  S.loginError = "";
+  try {
+    const r = await api("/api/login", demo ? { demo:true } : { id: val("li-id"), password: val("li-pw") });
+    S.memberId = r.memberId; store("gc_member", String(r.memberId)); S.tab = "dashboard"; S.data = null; render(); await load();
+  } catch (e) { S.loginError = t("badLogin"); render(); }
+}
+
+/* --- M-Pesa STK push --- */
+function openPay() { S.modal = { step:"form", amount:500, phone:localPhone(S.data.me.phone), err:"", busy:false }; render(); }
+function closeModal() { S.modal = null; render(); }
+async function sendPay() {
+  const m = S.modal;
+  m.amount = val("pay-amt"); m.phone = val("pay-phone"); m.err = ""; m.busy = true; render();
+  try {
+    const r = await api("/api/contribute", { memberId:S.memberId, amount:m.amount, phone:m.phone });
+    S.modal = { step:"wait", id:r.id, mode:r.mode, phone:r.phone, amount:Number(m.amount), tries:0 }; render(); pollPay();
+  } catch (e) { m.busy = false; m.err = e.message; render(); }
+}
+async function pollPay() {
+  const m = S.modal;
+  if (!m || m.step !== "wait") return;
+  try {
+    const r = await (await fetch("/api/payments/" + m.id)).json();
+    if (S.modal !== m) return;
+    if (r.status === "confirmed") { S.modal = { ...m, step:"done", ref:r.ref }; await load(); return; }
+    if (r.status === "failed") { S.modal = { ...m, step:"failed", reason:r.reason }; render(); return; }
+  } catch (e) {}
+  if (++m.tries > 45) { S.modal = { ...m, step:"failed", reason:t("timeout") }; render(); return; }
+  setTimeout(pollPay, 2000);
+}
+
+/* --- Marketplace + loans --- */
+async function reqQuote(id) { try { await api("/api/quotes", { memberId:S.memberId, productId:id }); await load(); toast(t("quoteToast")); } catch (e) { toast(e.message); } }
+async function applyLoan(id) { try { await api("/api/loans", { memberId:S.memberId, productId:id }); await load(); toast(t("loanApplied")); } catch (e) { toast(e.message); } }
+async function loanAct(id, act) { await api(`/api/loans/${id}/${act}`); load(); }
+
+/* --- Assistant chat --- */
+async function chatSend(text) {
+  const q = (text || val("chat-in")).trim();
+  if (!q || S.chatBusy) return;
+  S.chat.push({ role:"user", text:q }); S.chatBusy = true; render();
+  try {
+    const r = await api("/api/assistant", { memberId:S.memberId, message:q, lang:S.lang });
+    S.chat.push({ role:"bot", text:r.answer, products:r.products, source:r.source });
+  } catch (e) { S.chat.push({ role:"bot", text:e.message, products:[] }); }
+  S.chatBusy = false; render();
+  const i = document.getElementById("chat-in"); if (i) i.focus();
+}
+
+/* --- Voice: record in the browser, Gemini transcribes and speaks --- */
+let mediaRec = null, mediaStream = null, chunks = [];
+const micError = (e) => (e && e.name === "NotAllowedError" ? t("micBlocked") : e && e.name === "NotFoundError" ? t("micNone") : e && e.message ? e.message : t("micBlocked"));
+
+async function voiceToggle() {
+  if (V.state === "recording") { mediaRec.stop(); return; }
+  if (V.state === "processing") return;
+  if (!navigator.mediaDevices || !window.MediaRecorder) { V.error = t("micInsecure"); render(); return; }
+  try { mediaStream = await navigator.mediaDevices.getUserMedia({ audio:true }); } catch (e) { V.error = micError(e); render(); return; }
+  chunks = [];
+  mediaRec = new MediaRecorder(mediaStream);
+  mediaRec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  mediaRec.onstop = onRecorded;
+  mediaRec.start();
+  V = { ...V, state:"recording", error:"", heard:"", reply:"" }; render();
+  setTimeout(() => { if (mediaRec && mediaRec.state === "recording") mediaRec.stop(); }, 15000);
+}
+const blobToBase64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
+
+async function onRecorded() {
+  mediaStream.getTracks().forEach((tr) => tr.stop());
+  const blob = new Blob(chunks, { type: mediaRec.mimeType || "audio/webm" });
+  V.state = "processing"; render();
+  if (blob.size < 1500) { V.state = "idle"; V.error = t("tooShort"); render(); return; }
+  try {
+    const r = await api("/api/transcribe", { audio: await blobToBase64(blob), mimeType: blob.type });
+    if (!r.text) { V.state = "idle"; V.error = t("noSpeech"); render(); return; }
+    await voiceHandle(r.text);
+  } catch (e) {
+    if (e.status === 503) return browserListen(); // no Gemini key: fall back to browser speech recognition
+    V.state = "idle"; V.error = e.message; render();
+  }
+}
+function browserListen() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { V.state = "idle"; V.error = t("srFail"); render(); return; }
+  const rec = new SR();
+  rec.lang = S.lang === "sw" ? "sw-KE" : "en-KE";
+  V = { ...V, state:"recording", error:t("srFallback") }; render();
+  rec.onresult = (e) => { V.error = ""; voiceHandle(e.results[0][0].transcript); };
+  rec.onerror = (e) => { V.state = "idle"; V.error = e.error === "not-allowed" ? t("micBlocked") : t("srFail"); render(); };
+  rec.onend = () => { if (V.state === "recording") { V.state = "idle"; render(); } };
+  mediaRec = { state:"idle", stop() { rec.stop(); } };
+  rec.start();
+}
+async function voiceHandle(text) {
+  V = { ...V, state:"processing", heard:text, error:"" }; render();
+  try {
+    const r = await api("/api/voice", { memberId:S.memberId, text, lang:S.lang });
+    V.reply = r.reply; V.state = "idle";
+    await load();
+    await speak(r.reply);
+  } catch (e) { V.state = "idle"; V.error = e.message; render(); }
+}
+async function speak(text) {
+  try {
+    const r = await fetch("/api/speak", { method:"POST", headers:{ "Content-Type":"application/json" }, body:JSON.stringify({ text }) });
+    if (!r.ok) throw new Error("Gemini voice unavailable");
+    const url = URL.createObjectURL(await r.blob());
+    V.engine = "gemini"; render();
+    const a = new Audio(url);
+    a.onended = () => URL.revokeObjectURL(url);
+    await a.play();
+  } catch (e) {
+    V.engine = "browser"; render();
+    if ("speechSynthesis" in window) {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text).replace(/\n/g, ". "));
+      u.lang = S.lang === "sw" ? "sw-KE" : "en-KE";
+      speechSynthesis.speak(u);
+    }
+  }
+}
+
+/* --- USSD simulator: posts to the same /ussd endpoint as Africa's Talking --- */
+async function ussdSend() {
+  const body = new URLSearchParams({ sessionId:"demo", serviceCode:"*384*1#", phoneNumber:S.data.me.phone, text:U.steps.join("*") });
+  const out = await (await fetch("/ussd", { method:"POST", body })).text();
+  U.ended = out.startsWith("END");
+  U.screen = out.replace(/^(CON|END) /, "");
+  if (U.ended) await load(); else render();
+}
+function ussdDial() { U = { steps:[], screen:"", ended:false }; ussdSend(); }
+function ussdReply() { const v = val("ur").trim(); if (!v) return; U.steps.push(v); ussdSend(); }
+
+load();
+</script>
+</body>
+</html>

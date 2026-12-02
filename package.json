@@ -1,0 +1,12 @@
+{
+  "name": "greenchama-mvp",
+  "version": "0.1.0",
+  "description": "GreenChama - green financing for chamas and SACCOs (iHub hackathon MVP)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
