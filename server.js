@@ -3,11 +3,13 @@
 //
 // Optional environment variables:
 //   GEMINI_API_KEY        enables the AI assistant, voice transcription and Gemini voice replies
-//   GEMINI_MODEL          text/audio model (default gemini-3.8-flash)
+//   GEMINI_MODEL          text/audio model (default gemini-3.5-flash-lite)
 //   GEMINI_TTS_MODEL      speech model (default gemini-3.8-flash-tts), GEMINI_VOICE (default Kore)
 //   MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_SHORTCODE, MPESA_PASSKEY, MPESA_CALLBACK_URL
 //                         enable the real Daraja STK push (MPESA_ENV=production for live, default sandbox).
 //                         Without them the STK push is simulated so the demo always works.
+require("dotenv").config();
+
 const express = require("express");
 const path = require("path");
 const crypto = require("crypto");
@@ -295,7 +297,7 @@ app.post("/api/mpesa/callback", (req, res) => {
 /* ---------- Gemini (assistant, transcription, voice) ---------- */
 
 const GEMINI_KEY = process.env.GEMINI_API_KEY;
-const TEXT_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const TEXT_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 const TTS_MODEL = process.env.GEMINI_TTS_MODEL || "gemini-3.8-flash-tts";
 const TTS_VOICE = process.env.GEMINI_VOICE || "Kore";
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -304,11 +306,16 @@ async function gemini(parts, opts = {}) {
   const body = { contents: [{ role: "user", parts }], generationConfig: {} };
   if (opts.system) body.systemInstruction = { parts: [{ text: opts.system }] };
   if (opts.json) body.generationConfig.responseMimeType = "application/json";
-  const r = await fetch(`${GEMINI_URL}/${TEXT_MODEL}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY },
-    body: JSON.stringify(body),
-  });
+  let r;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    r = await fetch(`${GEMINI_URL}/${TEXT_MODEL}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": GEMINI_KEY },
+      body: JSON.stringify(body),
+    });
+    if (r.ok || ![408, 429, 500, 502, 503, 504].includes(r.status) || attempt === 2) break;
+    await new Promise((resolve) => setTimeout(resolve, 1000 * (2 ** attempt) + Math.random() * 250));
+  }
   if (!r.ok) throw new Error(`Gemini returned ${r.status}`);
   const j = await r.json();
   const out = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []);
